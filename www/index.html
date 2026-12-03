@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#314b3c">
+ <link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>초록빛 한 주 - 건강 습관 체크</title>
+<style>
+:root{
+  --forest:#314b3c; --leaf:#63836a; --sage:#dce8d9; --cream:#f7f5ec;
+  --paper:#fffef9; --ink:#26372d; --muted:#788579; --gold:#c2923d;
+  --line:#e4e8dd; --soft:#edf2e9;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none}
+body{margin:0;background:linear-gradient(180deg,#e8efe5 0,#f7f5ec 240px);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);padding:0 14px calc(36px + env(safe-area-inset-bottom,0px))}
+.app{max-width:620px;margin:0 auto}
+header{background:var(--forest);color:white;margin:0 -14px 18px;padding:calc(26px + env(safe-area-inset-top,0px)) 22px 24px;border-radius:0 0 26px 26px;box-shadow:0 8px 22px #314b3c20}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#d5e3d4}
+h1{font-size:25px;margin:7px 0 5px;letter-spacing:-.04em}
+.subtitle{font-size:13px;color:#d9e4d7}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:8px}
+.monthbar button{border:1px solid #ffffff55;background:#ffffff12;color:white;border-radius:12px;padding:8px 13px;font-size:18px}
+.monthlabel{font-weight:700;font-size:17px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 5px 18px #314b3c0a}
+.section-title{font-size:16px;font-weight:750;margin:0 0 12px}
+.progress-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.big-number{font-size:25px;font-weight:800;color:var(--forest)}
+.progress{height:9px;background:#e9eee6;border-radius:99px;overflow:hidden;margin:11px 0 8px}
+.progress>div{height:100%;background:linear-gradient(90deg,#779b78,#c5a45b);border-radius:99px;width:0;transition:width .2s}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.today{display:flex;align-items:center;justify-content:space-between;background:var(--soft);padding:11px 13px;border-radius:14px;margin-bottom:12px}
+.today strong{font-size:15px}
+.pill{font-size:11px;color:#49644d;background:#dce8d9;padding:5px 9px;border-radius:99px}
+.group-label{font-size:12px;color:var(--muted);font-weight:700;margin:14px 0 7px}
+.checkrow{display:flex;align-items:center;gap:11px;padding:12px 9px;border-bottom:1px solid #edf0e9;min-height:49px}
+.checkrow:last-child{border-bottom:0}
+.checkrow input{appearance:none;width:22px;height:22px;border:1.7px solid #aab8a7;border-radius:7px;margin:0;flex:0 0 22px;background:white;display:grid;place-items:center}
+.checkrow input:checked{background:var(--leaf);border-color:var(--leaf)}
+.checkrow input:checked:after{content:"✓";color:white;font-size:15px;font-weight:800}
+.checkrow label{flex:1;font-size:14px}
+.checkrow small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.star-earned{color:var(--gold);font-size:20px;min-width:26px;text-align:right}
+.dayresult{display:flex;align-items:center;justify-content:space-between;background:#faf8ef;border:1px solid #eee7d4;border-radius:14px;padding:11px 13px;margin-top:13px}
+.dayresult strong{font-size:13px}
+.dayresult span{font-size:13px;color:#946b26;font-weight:750}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.weekday{text-align:center;font-size:11px;color:var(--muted);padding:5px 0}
+.date{min-height:55px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;cursor:pointer;color:var(--ink)}
+.date.empty{border-color:transparent;background:transparent;cursor:default}
+.date.selected{outline:2px solid var(--leaf);background:#f1f6ef}
+.date.earned{background:#f8f1df;border-color:#ead9ad}
+.date .tiny-star{font-size:13px;color:var(--gold);line-height:1}
+.date .num{font-weight:650}
+.date.todaymark .num{text-decoration:underline;text-decoration-color:var(--leaf);text-decoration-thickness:2px;text-underline-offset:3px}
+.success{display:none;text-align:center;background:linear-gradient(135deg,#e8f0e4,#f8f0d9);border:1px solid #d7e2d1;border-radius:17px;padding:17px;margin-top:13px}
+.success.show{display:block}
+.success .word{font-size:27px;font-weight:900;color:#456d4c;letter-spacing:.12em}
+.success p{font-size:12px;color:#647467;margin:5px 0 0}
+.footer{text-align:center;font-size:11px;color:#899487;padding:12px 8px}
+button{font-family:inherit;cursor:pointer}
+@media(min-width:520px){body{padding-left:20px;padding-right:20px}header{margin-left:-20px;margin-right:-20px;padding-left:28px;padding-right:28px}.date{min-height:62px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="eyebrow">A LITTLE STEP, EVERY DAY</div>
+  <h1>초록빛 한 주 🌿</h1>
+  <div class="subtitle">조금씩, 꾸준히. 나를 돌보는 건강 습관</div>
+  <div class="monthbar">
+    <button id="prev" aria-label="이전 달">‹</button>
+    <div class="monthlabel" id="monthLabel"></div>
+    <button id="next" aria-label="다음 달">›</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="progress-top">
+    <div>
+      <div class="section-title" style="margin-bottom:3px">이번 달 별 모으기</div>
+      <div class="hint">하루 4개 실천하면 별 1개를 받아요.</div>
+    </div>
+    <div class="big-number"><span id="starCount">0</span><span style="font-size:14px;color:#8b9689"> / 22 ⭐</span></div>
+  </div>
+  <div class="progress"><div id="monthProgress"></div></div>
+  <div class="hint" id="remaining">이번 달 목표까지 별 22개 남았어요.</div>
+  <div class="success" id="successBox">
+    <div style="font-size:25px">🌼 🌿 ⭐</div>
+    <div class="word">성공</div>
+    <p>이번 달, 나와의 약속을 멋지게 지켰어요!</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="today">
+    <strong id="selectedDateLabel">오늘의 실천</strong>
+    <span class="pill" id="dayPill">하루 4개면 별 1개</span>
+  </div>
+  <div class="group-label">매일 체크하는 습관</div>
+  <div id="dailyList"></div>
+  <div class="group-label">실천한 요일에 체크하는 활동</div>
+  <div id="activityList"></div>
+  <div class="dayresult">
+    <strong>오늘의 실천 개수</strong>
+    <span id="dayCount">0 / 6</span>
+  </div>
+  <div class="hint" style="margin-top:9px">산책·단백질·채소와 과일 3가지에 더해, 자전거·근력운동·휴식 중 하나 이상 체크하면 별을 받아요.</div>
+</section>
+
+<section class="card">
+  <div class="calendar-head">
+    <div class="section-title" style="margin:0">나의 월간 달력</div>
+    <div class="hint">날짜를 눌러 기록 수정</div>
+  </div>
+  <div class="calendar" id="calendar"></div>
+</section>
+<div class="footer">기록은 이 기기의 앱 안에 저장돼요. 🌱</div>
+</div>
+
+<script>
+(function(){
+ const daily=[["walk","산책","목표: 40분"],["protein","단백질 충분히 섭취","균형 있는 단백질 챙기기"],["plants","채소와 과일 충분히 섭취","다양한 색깔로 먹기"]];
+ const activities=[["bike","실내자전거","운동한 날 체크"],["strength","근력운동","운동한 날 체크"],["rest","피로를 고려한 휴식","휴식한 날 체크"]];
+ const weekdays=["일","월","화","수","목","금","토"];
+ let view=new Date(); view.setDate(1);
+ let selected=new Date(); selected.setHours(12,0,0,0);
+ const key=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+ const storageKey="greenWeekHabitDataV1";
+ let data={};
+ try{data=JSON.parse(localStorage.getItem(storageKey)||"{}")||{}}catch(e){data={}}
+ const getDay=(d)=>data[key(d)]||{};
+ const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(data))}catch(e){}};
+ const $=(id)=>document.getElementById(id);
+ const isSame=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+ function count(d){return Object.values(getDay(d)).filter(Boolean).length}
+ function earned(d){return count(d)>=4}
+ function monthStats(){
+   const y=view.getFullYear(),m=view.getMonth(),last=new Date(y,m+1,0).getDate();
+   let n=0;for(let i=1;i<=last;i++)if(earned(new Date(y,m,i,12)))n++;
+   return {n,last};
+ }
+ function renderLists(){
+   const d=getDay(selected);
+   $("selectedDateLabel").textContent=`${selected.getMonth()+1}월 ${selected.getDate()}일 (${weekdays[selected.getDay()]}) 실천`;
+   $("dailyList").innerHTML=daily.map(([id,label,sub])=>row(id,label,sub,d[id])).join("");
+   $("activityList").innerHTML=activities.map(([id,label,sub])=>row(id,label,sub,d[id])).join("");
+   document.querySelectorAll("[data-check]").forEach(el=>el.addEventListener("change",()=>{
+     const id=el.dataset.check;
+     if(!data[key(selected)])data[key(selected)]={};
+     data[key(selected)][id]=el.checked;
+     save();render();
+   }));
+   const n=count(selected);
+   $("dayCount").textContent=`${n} / 6`;
+   $("dayPill").textContent=earned(selected)?"오늘의 별 획득! ⭐":"하루 4개면 별 1개";
+ }
+ function row(id,label,sub,checked){
+   return `<div class="checkrow"><input type="checkbox" id="c-${id}" data-check="${id}" ${checked?"checked":""}><label for="c-${id}">${label}<small>${sub}</small></label>${checked?'<span class="star-earned">✓</span>':''}</div>`;
+ }
+ function renderCalendar(){
+   const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+   let html=weekdays.map(w=>`<div class="weekday">${w}</div>`).join("");
+   for(let i=0;i<first;i++)html+='<div class="date empty"></div>';
+   const now=new Date();
+   for(let day=1;day<=last;day++){
+     const d=new Date(y,m,day,12),e=earned(d);
+     html+=`<button class="date ${e?"earned":""} ${isSame(d,selected)?"selected":""} ${isSame(d,now)?"todaymark":""}" data-day="${day}"><span class="num">${day}</span><span class="tiny-star">${e?"⭐":"·"}</span></button>`;
+   }
+   $("calendar").innerHTML=html;
+   document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{
+     selected=new Date(y,m,Number(b.dataset.day),12);render();
+   }));
+ }
+ function render(){
+   $("monthLabel").textContent=`${view.getFullYear()}년 ${view.getMonth()+1}월`;
+   renderLists();renderCalendar();
+   const s=monthStats();
+   $("starCount").textContent=s.n;
+   $("monthProgress").style.width=Math.min(100,s.n/22*100)+"%";
+   $("remaining").textContent=s.n>=22?"월간 목표를 달성했어요! 마지막 날에 성공을 확인해요.":`이번 달 목표까지 별 ${22-s.n}개 남았어요.`;
+   const isLastDay=selected.getFullYear()===view.getFullYear()&&selected.getMonth()===view.getMonth()&&selected.getDate()===s.last;
+   $("successBox").classList.toggle("show",isLastDay&&s.n>=22);
+ }
+ $("prev").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);selected=new Date(view.getFullYear(),view.getMonth(),1,12);render()});
+ $("next").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);selected=new Date(view.getFullYear(),view.getMonth(),1,12);render()});
+ render();
+})();
+</script>
+</body>
+</html>
